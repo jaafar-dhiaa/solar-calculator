@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حاسبة منظومة الطاقة الشمسية</title>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f4f8fb;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+
+    /* ================= Header ================= */
+    header {
+      background: #f4f8fb;
+      padding: 20px;
+    }
+    .header-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .logo-frame {
+      background: #fff;
+      padding: 10px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .logo-frame img {
+      max-width: 100px;
+    }
+    .company-text {
+      text-align: left;
+    }
+    .company-text .arabic {
+      font-weight: bold;
+      font-size: 18px;
+      color: #1b2a4e;
+    }
+    .company-text .english {
+      font-style: italic;
+      color: #1b2a4e;
+    }
+    .main-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4aa3df;
+      margin-top: 5px;
+    }
+
+    /* ================= Container ================= */
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #1b2a4e;
+    }
+    label {
+      font-weight: bold;
+      color: #1b2a4e;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      background: #4aa3df;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #1b2a4e;
+    }
+
+    /* ================= Result ================= */
+    .result {
+      background: #f0f6fc;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border: 1px solid #cce0f5;
+    }
+    .result p {
+      margin: 8px 0;
+      font-size: 16px;
+    }
+    .result .cost {
+      color: #27ae60; /* أخضر للسعر */
+      font-weight: bold;
+    }
+    .note {
+      font-size: 14px;
+      color: #c0392b;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= Header ================= -->
+ <header>
+  <div class="header-container" style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+    <!-- اللوغو كبير بدون إطار -->
+    <div class="logo-frame" style="box-shadow: none; background: none; padding: 0;">
+      <img src="NETGATE.png" alt="Logo" style="max-width: 180px;"> <!-- حجم أكبر -->
+    </div>
+    <div class="company-text" style="text-align: left;">
+      <div class="arabic" style="font-weight: bold; font-size: 18px; color: #1b2a4e;">شركة بوابة الشبكة</div>
+      <div class="english" style="font-style: italic; color: #1b2a4e;">NetGate-Iraq company</div>
+      <div class="main-title" style="font-size: 24px; font-weight: bold; color: #4aa3df; margin-top: 5px;">
+        🔆 حاسبة منظومة الطاقة الشمسية
+      </div>
+    </div>
+  </div>
+</header>
+
+
+  <!-- ================= Container ================= -->
+  <div class="container">
+    <h2>أدخل بياناتك</h2>
+
+    <label>عدد الأمبيرات النهاري:</label>
+    <input type="number" id="dayAmps" placeholder="مثال: 10">
+
+    <label>عدد الأمبيرات الليلي:</label>
+    <input type="number" id="nightAmps" placeholder="مثال: 8">
+
+    <label>عدد ساعات التشغيل الليلي:</label>
+    <input type="number" id="nightHours" placeholder="مثال: 2">
+
+    <button onclick="calculateSystem()">احسب المنظومة</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <!-- ================= Script ================= -->
+  <script>
+    function calculateSystem(){
+      let V = 230;
+      let panelWatt = 615;
+      let dayAmps = parseFloat(document.getElementById("dayAmps").value);
+      let nightAmps = parseFloat(document.getElementById("nightAmps").value);
+      let nightHours = parseFloat(document.getElementById("nightHours").value);
+
+      if(isNaN(dayAmps) || isNaN(nightAmps) || isNaN(nightHours)){
+        document.getElementById("result").innerHTML = "⚠️ يرجى إدخال جميع القيم بشكل صحيح";
+        return;
+      }
+
+      let Pday = dayAmps * V;
+      let Pnight = nightAmps * V;
+
+      let Eday = (Pday/1000) * 5;
+      let Enight = (Pnight/1000) * nightHours;
+
+      let totalLoad = Math.max(Pday, Pnight);
+      let safeInverter = (totalLoad/1000) * 1.3;
+
+      let inverterOptions = [3.6, 5.5, 7.5, 10, 12, 15, 18];
+      let inverter = inverterOptions.find(x => x >= safeInverter) || 18;
+
+      let rawPanels = Math.ceil(((Pday * 1.3) / panelWatt));
+      let panels = rawPanels + 1;
+
+      let batteryEnergy = Enight * 1.3;
+      let batteryUnits = Math.ceil(batteryEnergy / 5);
+
+      let costEstimate = (panels * 250000) + (batteryUnits * 1200000) + (inverter * 300000);
+
+      document.getElementById("result").innerHTML = `
+        <p>🔋 عدد البطاريات المطلوبة: ${batteryUnits} (ليثيوم 5kWh)</p>
+        <p>☀️ عدد الألواح المطلوبة: ${panels} لوح (${panelWatt}W)</p>
+        <p>⚡ نوع الإنفرتر: ${inverter} KW Hybrid</p>
+        <p class="cost">💰 الكلفة التقديرية: ${costEstimate.toLocaleString()} دينار عراقي</p>
+        <p class="note">⚠️ هذا سعر أولي فقط — السعر النهائي يحدد بعد الكشف الميداني. للحجز تواصل معنا على الواتساب: <b>0770 000 0000</b></p>
+      `;
+    }
+  </script>
+
+</body>
+</html>
